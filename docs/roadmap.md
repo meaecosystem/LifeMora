@@ -1,0 +1,64 @@
+# Roadmap Pengembangan
+
+Status dan rencana pengembangan LifeMora. Dokumen ini akan diperbarui seiring progres.
+
+> Catatan: "roadmap" di sini berarti rencana pengembangan aplikasi itu sendiri — berbeda dengan fitur "Roadmap" di dalam aplikasi (mind map untuk pengguna).
+
+## Status Saat Ini
+
+🚧 **Tahap: Dokumentasi & perancangan.** Belum ada kode yang ditulis. Skema data dan keputusan arsitektur sudah difinalisasi, siap lanjut ke implementasi.
+
+## Tahapan Pengembangan
+
+### Fase 0 — Dokumentasi (saat ini)
+- [x] Menentukan nama aplikasi, package ID, lisensi
+- [x] Merancang skema database
+- [x] Menulis dokumentasi awal (README, LICENSE, docs/)
+- [ ] Review akhir dokumentasi sebelum mulai coding
+
+### Fase 1 — Fondasi
+- [ ] Skeleton project Flutter (struktur folder sesuai `architecture.md`)
+- [ ] Setup Drift database sesuai `data-model.md`
+- [ ] Tema dasar aplikasi (warna, tipografi)
+- [ ] Workflow GitHub Actions dasar (build APK dari branch `main`)
+
+### Fase 2 — Log Aktivitas (Timer)
+- [ ] UI mulai/selesai aktivitas
+- [ ] Riwayat log aktivitas (tampilan visual, bukan daftar teks biasa)
+- [ ] Logika pencocokan otomatis judul ke roadmap + dialog konfirmasi
+
+### Fase 3 — Roadmap (Mind Map)
+- [ ] Kanvas freeform dengan drag & drop node
+- [ ] Garis koneksi antar node (many-to-many)
+- [ ] Edit node (judul, deskripsi, warna, status)
+- [ ] Integrasi dengan log aktivitas (mulai timer langsung dari node)
+
+### Fase 4 — Jadwal
+- [ ] Tampilan slot mingguan (per hari)
+- [ ] Checklist append-only di dalam slot
+- [ ] Mulai/stop log aktivitas langsung dari slot jadwal
+- [ ] Toggle tampilan bulanan/mingguan
+- [ ] (Opsional) Event tanggal spesifik non-berulang
+
+### Fase 5 — Bagikan (Share)
+- [ ] Export roadmap ke gambar (PNG)
+- [ ] Export jadwal ke gambar/dokumen (PNG/PDF)
+- [ ] (Opsional) Export ke Markdown/HTML
+
+### Fase 6 — Backup & Keamanan
+- [ ] Export/import data tanpa password
+- [ ] Export/import data dengan enkripsi password (AES-256-GCM + PBKDF2)
+- [ ] Alur recovery code (dual-lock)
+
+### Fase 7 — Polish & Rilis
+- [ ] Tema/warna/animasi tambahan untuk roadmap
+- [ ] Icon aplikasi, splash screen
+- [ ] Rilis resmi pertama (tag `v1.0.0`)
+- [ ] Link download di README
+
+## Di Luar Cakupan (untuk saat ini)
+
+Hal-hal berikut secara sadar **tidak** dikerjakan di tahap awal, bisa dipertimbangkan lagi nanti:
+
+- Live-share online (link yang otomatis ter-update) — digantikan fitur export gambar/dokumen karena tidak ingin bergantung pada server/domain sendiri untuk data pengguna
+- Platform selain Android (iOS, Desktop, Web) — arsitektur sudah disiapkan ramah ekspansi, tapi implementasi menyusul setelah versi Android stabil
