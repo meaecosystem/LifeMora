@@ -17,6 +17,7 @@ part 'app_database.g.dart';
     ScheduleChecklistItems,
     CalendarEvents,
     ActivityLogs,
+    ActivityLogLaps,
   ],
 )
 class AppDatabase extends _$AppDatabase {

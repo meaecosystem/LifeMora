@@ -141,3 +141,22 @@ class ActivityLogs extends Table {
 
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
+
+/// Lap/checkpoint opsional di dalam satu sesi ActivityLog.
+///
+/// Sebuah "lap" hanyalah penanda waktu di tengah sesi yang sedang atau
+/// sudah berjalan (mis. menandai pergantian sub-topik dalam satu sesi
+/// belajar panjang). Lap TIDAK menghentikan atau mempengaruhi timer utama,
+/// dan bukan sesi/log yang berdiri sendiri -- selalu menempel ke satu
+/// ActivityLog melalui activityLogId.
+class ActivityLogLaps extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  IntColumn get activityLogId => integer()
+      .references(ActivityLogs, #id, onDelete: KeyAction.cascade)();
+
+  DateTimeColumn get lapAt => dateTime()();
+
+  /// Catatan singkat opsional untuk lap ini, mis. "pindah ke bab integral".
+  TextColumn get note => text().nullable()();
+}

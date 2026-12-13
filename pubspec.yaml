@@ -5,7 +5,10 @@ publish_to: "none"
 version: 0.1.0+1
 
 environment:
-  sdk: ">=3.3.0 <4.0.0"
+  # Batas bawah disesuaikan dengan Flutter 3.27.0 (lihat catatan versi di
+  # .github/workflows/build-android.yml) karena kode UI memakai
+  # Color.withValues() yang baru tersedia mulai versi tersebut.
+  sdk: ">=3.6.0 <4.0.0"
 
 dependencies:
   flutter:

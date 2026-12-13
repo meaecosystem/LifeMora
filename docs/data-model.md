@@ -107,6 +107,27 @@ Catatan sesi aktivitas berbasis timer (mulai → selesai).
 | `linked_schedule_slot_id` | integer, FK → `schedule_slots.id`, nullable | Diisi otomatis jika log dimulai langsung dari slot jadwal |
 | `created_at` | datetime | |
 
+## 7. `activity_log_laps`
+
+Lap/checkpoint opsional di dalam satu sesi `activity_logs`. Bukan sesi terpisah — hanya penanda waktu di tengah sesi yang sedang atau sudah berjalan, tidak mempengaruhi timer utama.
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | integer, PK | |
+| `activity_log_id` | integer, FK → `activity_logs.id` | |
+| `lap_at` | datetime | Waktu penanda lap diambil |
+| `note` | text, nullable | Catatan singkat opsional, mis. "pindah ke bab integral" |
+
+---
+
+## Aturan UI/UX Log Aktivitas
+
+- **Tanpa dialog konfirmasi untuk memulai aktivitas.** Kolom judul menempel langsung di area tombol "Mulai" / tampilan timer berjalan, bisa langsung diketik.
+- **Judul default otomatis jika dikosongkan**: `"Aktivitas N"`, dengan `N` = angka terkecil yang **belum dipakai** di antara log tanpa judul yang **masih ada** saat ini (bukan counter permanen yang terus naik, dan bukan reset harian). Contoh: ada "Aktivitas 1" dan "Aktivitas 2", keduanya dihapus → log tanpa judul berikutnya kembali jadi "Aktivitas 1".
+- **Hanya satu sesi aktif dalam satu waktu** di seluruh aplikasi. Selama ada sesi berjalan (`endedAt` masih `null`), tidak ada tombol "Mulai" baru yang tampil di mana pun — tombolnya berubah wujud menjadi "Stop", dan tampilan otomatis menunjukkan sesi yang sedang berjalan (timer, judul yang bisa diedit langsung, tombol lap opsional). Tidak ada form "mulai sesi baru" yang terpisah selama ada sesi aktif.
+- **Durasi dihitung murni dari selisih waktu** (`startedAt` dibandingkan waktu sekarang), bukan dari tick/counter yang mengharuskan aplikasi terus berjalan di memori. Jika aplikasi ditutup total lalu dibuka lagi saat sesi masih aktif, durasi tetap otomatis benar tanpa perlu dialog konfirmasi apa pun.
+- **Opsi latar belakang bersifat opsional.** Pengguna bisa mengaktifkan izin "jalan di latar belakang" dan "nonaktifkan penghemat baterai" dari pengaturan untuk akurasi ekstra, namun aplikasi tetap berfungsi normal tanpa izin tersebut karena logika durasi sudah berbasis timestamp, bukan proses latar belakang yang rentan dihentikan sistem.
+
 ### Alur pencocokan otomatis ke roadmap
 
 1. User mengetik judul aktivitas secara manual dan menekan "Mulai".

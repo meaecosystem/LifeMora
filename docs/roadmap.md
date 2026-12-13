@@ -23,9 +23,13 @@ Status dan rencana pengembangan LifeMora. Dokumen ini akan diperbarui seiring pr
 - [ ] Workflow GitHub Actions dasar (build APK dari branch `main`)
 
 ### Fase 2 — Log Aktivitas (Timer)
-- [ ] UI mulai/selesai aktivitas
-- [ ] Riwayat log aktivitas (tampilan visual, bukan daftar teks biasa)
-- [ ] Logika pencocokan otomatis judul ke roadmap + dialog konfirmasi
+- [x] UI mulai/selesai aktivitas (tanpa popup, judul menempel langsung di kartu, default "Aktivitas N")
+- [x] Riwayat log aktivitas (kartu visual dikelompokkan per hari: Hari ini/Kemarin/tanggal)
+- [x] Lap/checkpoint opsional di dalam satu sesi (tabel `activity_log_laps`)
+- [x] Aturan satu sesi aktif dalam satu waktu (dijaga di level repository)
+- [x] Durasi berbasis timestamp (tahan ditutup/dibuka ulang aplikasi)
+- [ ] Logika pencocokan otomatis judul ke roadmap + dialog konfirmasi (fungsi `findRoadmapTitleMatch` sudah ada di repository, UI dialog konfirmasi akan disambungkan begitu Fase 3/Roadmap punya node nyata untuk dicocokkan)
+- [ ] Opsi pengaturan latar belakang/pengecualian penghemat baterai (opsional, belum diimplementasi)
 
 ### Fase 3 — Roadmap (Mind Map)
 - [ ] Kanvas freeform dengan drag & drop node
