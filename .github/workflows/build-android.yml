@@ -18,7 +18,13 @@ on:
   workflow_dispatch: {}
 
 env:
-  FLUTTER_VERSION: "3.22.2"
+  # Dipin ke 3.27.0 (bukan versi stable terbaru) secara sengaja: versi ini
+  # sudah mendukung Color.withValues() yang dipakai di kode UI, tapi masih
+  # sebelum Flutter 3.50 yang men-deprecate library Material/Cupertino
+  # bawaan menjadi paket standalone terpisah (material_ui/cupertino_ui) --
+  # migrasi besar yang belum ingin kita ambil risikonya di tahap ini.
+  # Naikkan versi ini dengan sengaja & hati-hati, bukan tanpa alasan.
+  FLUTTER_VERSION: "3.27.0"
 
 # Dibutuhkan agar action-gh-release bisa membuat/memperbarui release dan
 # meng-upload file APK sebagai asset-nya.
