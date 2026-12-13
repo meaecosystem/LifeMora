@@ -32,10 +32,12 @@ Status dan rencana pengembangan LifeMora. Dokumen ini akan diperbarui seiring pr
 - [ ] Opsi pengaturan latar belakang/pengecualian penghemat baterai (opsional, belum diimplementasi)
 
 ### Fase 3 — Roadmap (Mind Map)
-- [ ] Kanvas freeform dengan drag & drop node
-- [ ] Garis koneksi antar node (many-to-many)
-- [ ] Edit node (judul, deskripsi, warna, status)
-- [ ] Integrasi dengan log aktivitas (mulai timer langsung dari node)
+- [x] Kanvas freeform dengan drag & drop node (InteractiveViewer + GestureDetector kustom)
+- [x] Garis koneksi antar node (many-to-many) via drag dari handle di pojok node, ala n8n
+- [x] Dua cara membuat node baru: tombol "+" mengambang, dan long-press di area kosong kanvas
+- [x] Edit node (judul, deskripsi, warna, status) & hapus node, lewat dialog detail
+- [x] Hapus koneksi lewat tap garis (terpisah dari alur hapus node)
+- [ ] Integrasi dengan log aktivitas (mulai timer langsung dari node) -- menyusul setelah dialog konfirmasi pencocokan judul di ActivityLogScreen disambungkan
 
 ### Fase 4 — Jadwal
 - [ ] Tampilan slot mingguan (per hari)
