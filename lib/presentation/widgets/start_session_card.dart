@@ -3,14 +3,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../providers/activity_log_providers.dart';
+import 'roadmap_link_confirmation_dialog.dart';
 
 /// Kartu yang tampil ketika TIDAK ADA sesi activity log yang aktif.
 ///
 /// Menyediakan kolom judul (boleh dikosongkan -- akan diisi otomatis
 /// dengan pola "Aktivitas N") dan tombol "Mulai". Begitu ditekan, kartu
 /// ini akan digantikan oleh RunningTimerCard (lihat RootScreen/
-/// ActivityLogScreen) -- TIDAK ADA dialog konfirmasi apa pun di alur ini,
-/// sesuai docs/decisions.md.
+/// ActivityLogScreen).
+///
+/// Tidak ada dialog konfirmasi untuk tindakan "mulai aktivitas" itu
+/// sendiri (sesuai docs/decisions.md). SATU pengecualian: jika judul yang
+/// diketik cocok persis dengan judul sebuah node roadmap yang sudah ada,
+/// pengguna ditanya dulu apakah mau mengaitkan log ini ke node tersebut
+/// (lihat RoadmapLinkConfirmationDialog) -- sesi tetap langsung dimulai
+/// begitu pengguna menjawab pertanyaan itu, apa pun jawabannya.
 class StartSessionCard extends ConsumerStatefulWidget {
   const StartSessionCard({super.key});
 
@@ -35,7 +42,26 @@ class _StartSessionCardState extends ConsumerState<StartSessionCard> {
     try {
       final repo = ref.read(activityLogRepositoryProvider);
       final title = _titleController.text.trim();
-      await repo.startSession(title: title.isEmpty ? null : title);
+
+      int? linkedRoadmapNodeId;
+      if (title.isNotEmpty) {
+        final match = await repo.findRoadmapTitleMatch(title);
+        if (match != null) {
+          if (!mounted) return;
+          final shouldLink = await showRoadmapLinkConfirmationDialog(
+            context,
+            roadmapNodeTitle: match.roadmapNodeTitle,
+          );
+          if (shouldLink) {
+            linkedRoadmapNodeId = match.roadmapNodeId;
+          }
+        }
+      }
+
+      await repo.startSession(
+        title: title.isEmpty ? null : title,
+        linkedRoadmapNodeId: linkedRoadmapNodeId,
+      );
       _titleController.clear();
     } on StateError {
       // Sudah ada sesi aktif (race condition langka, mis. ditekan dari dua

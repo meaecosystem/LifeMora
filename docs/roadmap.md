@@ -37,7 +37,8 @@ Status dan rencana pengembangan LifeMora. Dokumen ini akan diperbarui seiring pr
 - [x] Dua cara membuat node baru: tombol "+" mengambang, dan long-press di area kosong kanvas
 - [x] Edit node (judul, deskripsi, warna, status) & hapus node, lewat dialog detail
 - [x] Hapus koneksi lewat tap garis (terpisah dari alur hapus node)
-- [ ] Integrasi dengan log aktivitas (mulai timer langsung dari node) -- menyusul setelah dialog konfirmasi pencocokan judul di ActivityLogScreen disambungkan
+- [x] Dialog konfirmasi pencocokan judul log ↔ node roadmap, disambungkan ke StartSessionCard (lihat docs/decisions.md bagian "Log Aktivitas")
+- [ ] Mulai timer langsung dari sebuah node roadmap (tombol pintas di NodeDetailDialog) -- belum ada, saat ini pengaitan hanya terjadi lewat pencocokan judul otomatis
 
 ### Fase 4 — Jadwal
 - [ ] Tampilan slot mingguan (per hari)
