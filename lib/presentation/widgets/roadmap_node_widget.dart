@@ -12,14 +12,15 @@ class RoadmapNodeDimensions {
 }
 
 Color _colorForStatus(RoadmapNodeStatus status) {
-  switch (status) {
-    case RoadmapNodeStatus.todo:
-      return AppColors.statusTodo;
-    case RoadmapNodeStatus.inProgress:
-      return AppColors.statusInProgress;
-    case RoadmapNodeStatus.done:
-      return AppColors.statusDone;
-  }
+  // Switch expression (bukan switch statement) dipakai di sini karena
+  // bentuknya dijamin exhaustive oleh compiler untuk semua member enum --
+  // switch statement lama bisa dianggap analyzer berpotensi "selesai
+  // tanpa return" walau sebenarnya semua kasus sudah tertangani.
+  return switch (status) {
+    RoadmapNodeStatus.todo => AppColors.statusTodo,
+    RoadmapNodeStatus.inProgress => AppColors.statusInProgress,
+    RoadmapNodeStatus.done => AppColors.statusDone,
+  };
 }
 
 /// Satu kartu node di kanvas roadmap.

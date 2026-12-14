@@ -1,7 +1,18 @@
 import 'package:drift/drift.dart';
 
-import 'tables.dart';
 import 'connection/connection.dart' as impl;
+import 'tables.dart';
+
+// 'export' (bukan sekadar 'import' di atas) SENGAJA ditambahkan: file lain
+// yang mengimpor app_database.dart perlu bisa langsung memakai
+// RoadmapNodeStatus dan class/enum lain yang didefinisikan di tables.dart,
+// tanpa harus mengimpor tables.dart secara terpisah. Tanpa export ini,
+// kode yang mengimpor app_database.dart hanya mendapat AppDatabase & class
+// turunannya, tapi tidak mendapat enum/class lain dari tables.dart --
+// itulah persis penyebab error "Undefined class 'RoadmapNodeStatus'" yang
+// pernah terjadi di roadmap_repository.dart, node_detail_dialog.dart, dan
+// roadmap_node_widget.dart (semuanya hanya meng-import app_database.dart).
+export 'tables.dart';
 
 part 'app_database.g.dart';
 
