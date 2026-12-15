@@ -59,7 +59,8 @@ Status dan rencana pengembangan LifeMora. Dokumen ini akan diperbarui seiring pr
 
 ### Fase 7 — Polish & Rilis
 - [ ] Tema/warna/animasi tambahan untuk roadmap
-- [ ] Icon aplikasi, splash screen
+- [x] Icon aplikasi (dibuat manual, sumber SVG di assets/icon/)
+- [ ] Splash screen
 - [ ] Rilis resmi pertama (tag `v1.0.0`)
 - [ ] Link download di README
 

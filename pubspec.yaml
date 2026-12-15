@@ -50,20 +50,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-# Ikon aplikasi kustom (flutter_launcher_icons) sengaja belum diaktifkan.
-# Begitu ada desain ikon final LifeMora (lihat docs/roadmap.md Fase 7):
-# 1. Tambahkan file ke assets/icon/ (app_icon.png + app_icon_foreground.png)
-# 2. Tambahkan kembali `flutter_launcher_icons: ^0.13.1` ke dev_dependencies
-# 3. Tambahkan kembali blok `assets:` dan `flutter_launcher_icons:` di bawah ini:
-#
-# flutter:
-#   assets:
-#     - assets/icon/
-#
-# flutter_launcher_icons:
-#   android: true
-#   ios: false
-#   image_path: "assets/icon/app_icon.png"
-#   adaptive_icon_background: "#5B4FE5"
-#   adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
-#   min_sdk_android: 21
+# Ikon aplikasi: dibuat manual (bukan lewat flutter_launcher_icons, karena
+# paket itu tidak bisa dijalankan di CI). Hasil render sudah ada di
+# android/app/src/main/res/mipmap-* dan ic_launcher-playstore.png.
+# Sumber desain (SVG) disimpan di assets/icon/. Kalau ikon diubah, render ulang
+# dari SVG tersebut ke semua ukuran mipmap (mdpi 48 ... xxxhdpi 192 untuk ikon
+# biasa; 108 ... 432 untuk foreground adaptive), lalu commit hasilnya.
+# Warna latar adaptive icon: #010615 (res/values/ic_launcher_background.xml).
