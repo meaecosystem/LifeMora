@@ -64,6 +64,37 @@ class _RoadmapCanvasState extends ConsumerState<RoadmapCanvas> {
   int? _connectingFromNodeId;
   Offset? _connectingCurrentPoint;
 
+  final GlobalKey _canvasKey = GlobalKey();
+
+  Offset _toCanvas(Offset global) =>
+      (_canvasKey.currentContext!.findRenderObject()! as RenderBox)
+          .globalToLocal(global);
+
+  /// Koneksi yang garisnya berada dekat titik [point], jika ada.
+  RoadmapConnection? _connectionAt(
+    Offset point,
+    List<RoadmapConnection> connections,
+    Map<int, Offset> positions,
+  ) {
+    const center = Offset(
+      RoadmapNodeDimensions.width / 2,
+      RoadmapNodeDimensions.height / 2,
+    );
+    for (final connection in connections) {
+      final from = positions[connection.fromNodeId];
+      final to = positions[connection.toNodeId];
+      if (from == null || to == null) continue;
+      final a = from + center;
+      final ab = to - from;
+      if (ab.distanceSquared == 0) continue;
+      final ap = point - a;
+      final t = ((ap.dx * ab.dx + ap.dy * ab.dy) / ab.distanceSquared)
+          .clamp(0.0, 1.0);
+      if ((ap - ab * t).distance <= 16) return connection;
+    }
+    return null;
+  }
+
   Offset _basePositionOf(RoadmapNode node) {
     return _liveDragPositions[node.id] ?? Offset(node.posX, node.posY);
   }
@@ -171,10 +202,19 @@ class _RoadmapCanvasState extends ConsumerState<RoadmapCanvas> {
       maxScale: 2.5,
       boundaryMargin: const EdgeInsets.all(400),
       child: SizedBox(
+        key: _canvasKey,
         width: _canvasWidth,
         height: _canvasHeight,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
+          onTapUp: (details) {
+            final hit = _connectionAt(
+              details.localPosition,
+              connections,
+              nodePositions,
+            );
+            if (hit != null) widget.onConnectionTap(hit);
+          },
           onLongPressStart: (details) {
             widget.onEmptyCanvasLongPress(details.localPosition);
           },
@@ -199,54 +239,12 @@ class _RoadmapCanvasState extends ConsumerState<RoadmapCanvas> {
                 ),
               ),
 
-              // Lapisan tak kasat mata untuk menangkap tap pada garis
-              // koneksi. Ditempatkan sebelum node di Stack supaya node
-              // tetap bisa menang menangkap tap di area yang tumpang
-              // tindih dengan sebuah garis.
-              ..._buildConnectionHitAreas(connections, nodePositions),
-
               for (final node in nodes) _buildPositionedNode(node, nodes),
             ],
           ),
         ),
       ),
     );
-  }
-
-  List<Widget> _buildConnectionHitAreas(
-    List<RoadmapConnection> connections,
-    Map<int, Offset> nodePositions,
-  ) {
-    const hitAreaThickness = 20.0;
-    final widgets = <Widget>[];
-
-    for (final connection in connections) {
-      final fromPos = nodePositions[connection.fromNodeId];
-      final toPos = nodePositions[connection.toNodeId];
-      if (fromPos == null || toPos == null) continue;
-
-      const nodeCenter = Offset(
-        RoadmapNodeDimensions.width / 2,
-        RoadmapNodeDimensions.height / 2,
-      );
-      final from = fromPos + nodeCenter;
-      final to = toPos + nodeCenter;
-
-      widgets.add(
-        Positioned(
-          left: (from.dx < to.dx ? from.dx : to.dx) - hitAreaThickness / 2,
-          top: (from.dy < to.dy ? from.dy : to.dy) - hitAreaThickness / 2,
-          width: (from.dx - to.dx).abs() + hitAreaThickness,
-          height: (from.dy - to.dy).abs() + hitAreaThickness,
-          child: GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () => widget.onConnectionTap(connection),
-          ),
-        ),
-      );
-    }
-
-    return widgets;
   }
 
   Widget _buildPositionedNode(RoadmapNode node, List<RoadmapNode> allNodes) {
@@ -260,56 +258,60 @@ class _RoadmapCanvasState extends ConsumerState<RoadmapCanvas> {
         onTap: () => widget.onNodeTap(node),
         onPanUpdate: (details) => _onNodeDragUpdate(node, details),
         onPanEnd: (_) => _onNodeDragEnd(node),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            RoadmapNodeWidget(
-              node: node,
-              isConnectSource: _connectingFromNodeId == node.id,
-            ),
-            // Handle kecil di pojok kanan-bawah: area terpisah khusus
-            // untuk memulai drag-to-connect, supaya tidak ambigu dengan
-            // drag badan node (yang berarti "pindahkan node").
-            Positioned(
-              right: -8,
-              bottom: -8,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onPanStart: (details) {
-                  final canvasPoint = position +
-                      const Offset(
-                        RoadmapNodeDimensions.width - 4,
-                        RoadmapNodeDimensions.height - 4,
-                      );
-                  _onConnectHandleDragStart(node, canvasPoint);
-                },
-                onPanUpdate: (details) {
-                  final current = _connectingCurrentPoint ?? position;
-                  _onConnectHandleDragUpdate(current + details.delta);
-                },
-                onPanEnd: (_) {
-                  final releasePoint = _connectingCurrentPoint;
-                  if (releasePoint != null) {
-                    _onConnectHandleDragEnd(allNodes, releasePoint);
-                  }
-                },
-                child: Container(
-                  width: 24,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 2),
+        // Diberi ruang ekstra 16px: area di luar batas Stack tidak bisa
+        // disentuh, jadi handle harus berada sepenuhnya di dalamnya.
+        child: SizedBox(
+          width: RoadmapNodeDimensions.width + 16,
+          height: RoadmapNodeDimensions.height + 16,
+          child: Stack(
+            children: [
+              RoadmapNodeWidget(
+                node: node,
+                isConnectSource: _connectingFromNodeId == node.id,
+              ),
+              // Handle pojok kanan-bawah khusus untuk drag-to-connect.
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onPanStart: (details) => _onConnectHandleDragStart(
+                    node,
+                    _toCanvas(details.globalPosition),
                   ),
-                  child: const Icon(
-                    Icons.arrow_outward,
-                    size: 14,
-                    color: Colors.white,
+                  onPanUpdate: (details) => _onConnectHandleDragUpdate(
+                    _toCanvas(details.globalPosition),
+                  ),
+                  onPanEnd: (_) {
+                    final releasePoint = _connectingCurrentPoint;
+                    if (releasePoint != null) {
+                      _onConnectHandleDragEnd(allNodes, releasePoint);
+                    }
+                  },
+                  child: SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Center(
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_outward,
+                          size: 14,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

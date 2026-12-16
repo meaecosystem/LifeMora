@@ -179,7 +179,6 @@ class _NodeDetailDialogState extends ConsumerState<_NodeDetailDialog> {
           style: TextButton.styleFrom(foregroundColor: Colors.red),
           child: const Text('Hapus'),
         ),
-        const Spacer(),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Batal'),
