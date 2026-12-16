@@ -79,22 +79,6 @@ jobs:
       - name: Jalankan code generation (Drift)
         run: dart run build_runner build --delete-conflicting-outputs
 
-      # LANGKAH DEBUG SEMENTARA -- untuk mendiagnosis error "Undefined class
-      # RoadmapNodeStatus". Hapus langkah ini setelah masalah teridentifikasi.
-      - name: "[DEBUG] Cek isi app_database.g.dart"
-        run: |
-          echo "=== Apakah file ada? ==="
-          ls -la lib/core/database/app_database.g.dart || echo "FILE TIDAK ADA"
-          echo ""
-          echo "=== Cari 'RoadmapNodeStatus' di app_database.g.dart ==="
-          grep -n "RoadmapNodeStatus" lib/core/database/app_database.g.dart || echo "TIDAK DITEMUKAN di file ini"
-          echo ""
-          echo "=== Cari semua file .g.dart yang dihasilkan ==="
-          find . -name "*.g.dart" -not -path "*/.dart_tool/*"
-          echo ""
-          echo "=== Isi tables.dart yang benar2 dipakai build ini ==="
-          cat lib/core/database/tables.dart | head -10
-
       - name: Analisis kode
         run: flutter analyze --no-fatal-infos
 
