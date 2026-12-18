@@ -48,9 +48,9 @@ class HomeScreen extends ConsumerWidget {
           ),
           _SessionCard(onNavigate: onNavigate),
           const SizedBox(height: 12),
-          Row(
+          const Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: const [
+            children: [
               Expanded(child: _FocusTodayCard()),
               SizedBox(width: 12),
               Expanded(child: _OpenTasksCard()),

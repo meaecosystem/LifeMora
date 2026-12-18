@@ -35,8 +35,8 @@ class RoadmapCanvasController {
 
   /// Menjaga posisi kiri-atas node tetap di dalam kanvas.
   static Offset clampPosition(Offset position) {
-    final maxX = width - RoadmapNodeDimensions.width - nodeTouchPadding;
-    final maxY = height - RoadmapNodeDimensions.height - nodeTouchPadding;
+    const maxX = width - RoadmapNodeDimensions.width - nodeTouchPadding;
+    const maxY = height - RoadmapNodeDimensions.height - nodeTouchPadding;
     return Offset(
       position.dx.clamp(0.0, maxX).toDouble(),
       position.dy.clamp(0.0, maxY).toDouble(),
