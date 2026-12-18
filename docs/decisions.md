@@ -27,9 +27,9 @@ Dokumen ini mencatat keputusan-keputusan penting selama perancangan LifeMora, be
 - **Dua jenis jadwal didukung:**
   1. **Slot berulang mingguan** (seperti jadwal sekolah/kerja) — berulang tiap minggu berdasarkan hari (Senin–Minggu), punya checklist tugas di dalamnya.
   2. **Event tanggal spesifik** (opsional, untuk hal yang tidak berulang, misal "ulangan tanggal 15 Januari").
-- **Checklist di dalam slot berulang bersifat append-only dan permanen (bukan reset mingguan).**
+- **Checklist di dalam slot berulang bersifat append-only (bukan reset mingguan).**
   - Item checklist yang belum dicentang akan terus muncul di slot tersebut sampai dicentang (tidak hilang otomatis tiap minggu).
-  - Item yang sudah dicentang dianggap selesai secara permanen dan tidak muncul lagi (bukan direset ulang minggu berikutnya).
+  - Item yang sudah dicentang tidak hilang: ia pindah ke arsip "Selesai" di slot yang sama dan bisa dikembalikan ke daftar aktif dengan mengunceklis. Tidak ada reset otomatis tiap minggu.
   - User bisa menambahkan item checklist baru ke slot yang sama kapan saja — sehingga satu slot (misal "MTK — Senin") bisa punya tumpukan tugas yang terus bertambah seiring waktu, campuran antara yang sudah selesai (hilang dari tampilan aktif) dan yang masih berjalan.
   - Alasan: merepresentasikan kenyataan bahwa target belajar/kerja di satu mata pelajaran/slot berubah dari minggu ke minggu, bukan tugas tetap yang sama persis diulang terus.
 - **Slot jadwal bisa langsung dipakai untuk memulai/menghentikan log aktivitas (timer)** — jadwal dan log aktivitas dianggap satu kesatuan yang terhubung, bukan dua fitur terpisah yang kebetulan mirip.

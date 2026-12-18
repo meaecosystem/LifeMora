@@ -76,8 +76,8 @@ class ScheduleSlots extends Table {
 ///
 /// PENTING: tabel ini bersifat append-only & permanen, BUKAN direset tiap
 /// minggu. Item yang belum selesai (isDone = false) akan terus tampil di
-/// slot terkait sampai dicentang. Item yang sudah selesai dianggap selesai
-/// permanen. Pengguna bisa menambah item baru ke slot yang sama kapan saja.
+/// slot terkait sampai dicentang. Item yang sudah selesai pindah ke arsip
+/// "Selesai" dan bisa dikembalikan dengan uncentang. Pengguna bisa menambah item baru ke slot yang sama kapan saja.
 /// Lihat docs/decisions.md bagian "Jadwal" untuk alasan di balik model ini.
 class ScheduleChecklistItems extends Table {
   IntColumn get id => integer().autoIncrement()();

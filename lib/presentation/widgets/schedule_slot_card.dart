@@ -17,6 +17,7 @@ class ScheduleSlotCard extends ConsumerStatefulWidget {
 
 class _ScheduleSlotCardState extends ConsumerState<ScheduleSlotCard> {
   final _input = TextEditingController();
+  bool _showDone = false;
 
   @override
   void dispose() {
@@ -35,6 +36,7 @@ class _ScheduleSlotCardState extends ConsumerState<ScheduleSlotCard> {
   Widget build(BuildContext context) {
     final slot = widget.slot;
     final items = ref.watch(openItemsProvider(slot.id)).valueOrNull ?? [];
+    final doneItems = ref.watch(doneItemsProvider(slot.id)).valueOrNull ?? [];
     final session = ref.watch(activeSessionProvider);
     final active = session.valueOrNull;
     final isMine = active?.linkedScheduleSlotId == slot.id;
@@ -96,6 +98,35 @@ class _ScheduleSlotCardState extends ConsumerState<ScheduleSlotCard> {
               ),
             ),
           ),
+          if (doneItems.isNotEmpty)
+            ListTile(
+              dense: true,
+              leading: Icon(
+                _showDone ? Icons.expand_less : Icons.expand_more,
+              ),
+              title: Text('Selesai (${doneItems.length})'),
+              onTap: () => setState(() => _showDone = !_showDone),
+            ),
+          if (_showDone)
+            for (final item in doneItems)
+              CheckboxListTile(
+                key: ValueKey('done-${item.id}'),
+                value: true,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(
+                  item.content,
+                  style: TextStyle(
+                    decoration: TextDecoration.lineThrough,
+                    color: Theme.of(context)
+                        .colorScheme
+                        .onSurface
+                        .withValues(alpha: 0.55),
+                  ),
+                ),
+                // Uncentang = kembalikan ke daftar tugas aktif.
+                onChanged: (_) =>
+                    ref.read(scheduleRepositoryProvider).reopenItem(item.id),
+              ),
           TextButton(
             onPressed: () => showDialog<void>(
               context: context,

@@ -5,42 +5,67 @@ import '../../widgets/connection_delete_dialog.dart';
 import '../../widgets/create_node_dialog.dart';
 import '../../widgets/node_detail_dialog.dart';
 import '../../widgets/roadmap_canvas.dart';
+import '../../widgets/roadmap_canvas_controller.dart';
+import '../../widgets/roadmap_node_editor_sheet.dart';
 
 /// Layar peta roadmap (mind map freeform).
 ///
-/// Lihat docs/decisions.md bagian "Roadmap / Mind Map" untuk aturan
-/// interaksi lengkap. Layar ini sendiri hanya merangkai RoadmapCanvas
-/// dengan dialog-dialog terkait (buat node, detail/edit node, hapus
-/// koneksi) dan tombol "+" mengambang.
-class RoadmapScreen extends ConsumerWidget {
+/// Dua cara bekerja dengan node: langsung di kanvas (drag bebas,
+/// long-press untuk membuat node) atau lewat Editor Node -- overlay daftar
+/// vertikal yang bisa dibuka dari tombol mengambang.
+class RoadmapScreen extends ConsumerStatefulWidget {
   const RoadmapScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RoadmapScreen> createState() => _RoadmapScreenState();
+}
+
+class _RoadmapScreenState extends ConsumerState<RoadmapScreen> {
+  final _canvasController = RoadmapCanvasController();
+  bool _editorOpen = false;
+
+  @override
+  void dispose() {
+    _canvasController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Roadmap')),
-      body: RoadmapCanvas(
-        onNodeTap: (node) => showNodeDetailDialog(context, ref, node),
-        onConnectionTap: (connection) =>
-            showConnectionDeleteDialog(context, ref, connection),
-        onEmptyCanvasLongPress: (canvasPosition) => showCreateNodeDialog(
-          context,
-          ref,
-          posX: canvasPosition.dx,
-          posY: canvasPosition.dy,
-        ),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: RoadmapCanvas(
+              controller: _canvasController,
+              onNodeTap: (node) => showNodeDetailDialog(context, ref, node),
+              onConnectionTap: (connection) =>
+                  showConnectionDeleteDialog(context, ref, connection),
+              onEmptyCanvasLongPress: (canvasPosition) => showCreateNodeDialog(
+                context,
+                ref,
+                posX: canvasPosition.dx,
+                posY: canvasPosition.dy,
+              ),
+            ),
+          ),
+          if (_editorOpen)
+            Positioned.fill(
+              child: RoadmapNodeEditorSheet(
+                canvasController: _canvasController,
+                onClose: () => setState(() => _editorOpen = false),
+              ),
+            ),
+        ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          // FAB membuat node di titik tetap (tengah area kanvas yang
-          // sering terlihat) -- berbeda dari long-press yang membuat node
-          // persis di titik yang ditekan. Lihat docs/decisions.md: FAB
-          // dan long-press adalah dua cara yang sengaja disediakan
-          // berdampingan untuk membuat node baru.
-          showCreateNodeDialog(context, ref, posX: 200, posY: 200);
-        },
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: _editorOpen
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => setState(() => _editorOpen = true),
+              icon: const Icon(Icons.view_list),
+              label: const Text('Editor'),
+            ),
     );
   }
 }

@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/database/app_database.dart';
 import '../../core/theme/app_theme.dart';
 import '../providers/roadmap_providers.dart';
+import 'roadmap_canvas_controller.dart';
 import 'roadmap_connections_painter.dart';
 import 'roadmap_node_widget.dart';
 
@@ -34,8 +37,13 @@ class RoadmapCanvas extends ConsumerStatefulWidget {
   /// ini untuk menawarkan opsi hapus koneksi tersebut.
   final void Function(RoadmapConnection connection) onConnectionTap;
 
+  /// Mengendalikan zoom/pan; dimiliki RoadmapScreen supaya editor node bisa
+  /// ikut memindahkan tampilan.
+  final RoadmapCanvasController controller;
+
   const RoadmapCanvas({
     super.key,
+    required this.controller,
     required this.onNodeTap,
     required this.onEmptyCanvasLongPress,
     required this.onConnectionTap,
@@ -45,20 +53,18 @@ class RoadmapCanvas extends ConsumerStatefulWidget {
   ConsumerState<RoadmapCanvas> createState() => _RoadmapCanvasState();
 }
 
-/// Ukuran area kanvas logis (bukan ukuran layar). Node bisa ditempatkan di
-/// mana saja dalam area ini; InteractiveViewer menyediakan scroll/zoom
-/// untuk menjelajahinya. Cukup besar supaya roadmap yang berkembang tidak
-/// cepat kehabisan ruang, tapi tetap terbatas (bukan tak terhingga) supaya
-/// perhitungan tetap sederhana.
-const double _canvasWidth = 4000;
-const double _canvasHeight = 4000;
-
 class _RoadmapCanvasState extends ConsumerState<RoadmapCanvas> {
   /// Posisi tiap node SELAGI di-drag (override sementara terhadap posisi
   /// dari database, supaya gerakan terasa instan tanpa menunggu write +
   /// stream roundtrip ke DB setiap frame). Ditulis ke DB & dibersihkan
   /// dari map ini begitu drag dilepas.
   final Map<int, Offset> _liveDragPositions = {};
+
+  /// Posisi mentah (belum di-clamp) selama drag, supaya node yang mentok
+  /// di tepi kanvas langsung ikut jari lagi begitu jari kembali ke dalam.
+  final Map<int, Offset> _rawDragPositions = {};
+
+  bool _didInitView = false;
 
   /// Node yang sedang menjadi sumber tarikan garis koneksi baru, jika ada.
   int? _connectingFromNodeId;
@@ -95,14 +101,26 @@ class _RoadmapCanvasState extends ConsumerState<RoadmapCanvas> {
     return null;
   }
 
+  /// Posisi node selalu di-clamp ke dalam kanvas, sehingga node lama yang
+  /// tersimpan di luar batas otomatis "tertarik" kembali ke tepi.
   Offset _basePositionOf(RoadmapNode node) {
-    return _liveDragPositions[node.id] ?? Offset(node.posX, node.posY);
+    return _liveDragPositions[node.id] ??
+        RoadmapCanvasController.clampPosition(Offset(node.posX, node.posY));
   }
 
   void _onNodeDragUpdate(RoadmapNode node, DragUpdateDetails details) {
     setState(() {
-      final current = _basePositionOf(node);
-      _liveDragPositions[node.id] = current + details.delta;
+      final raw = (_rawDragPositions[node.id] ?? _basePositionOf(node)) +
+          details.delta;
+      _rawDragPositions[node.id] = raw;
+      _liveDragPositions[node.id] = RoadmapCanvasController.clampPosition(raw);
+    });
+  }
+
+  void _onNodeDragCancel(RoadmapNode node) {
+    setState(() {
+      _rawDragPositions.remove(node.id);
+      _liveDragPositions.remove(node.id);
     });
   }
 
@@ -116,7 +134,10 @@ class _RoadmapCanvasState extends ConsumerState<RoadmapCanvas> {
     // Posisi sekarang sudah tersimpan di DB; map live-drag dibersihkan
     // supaya build berikutnya memakai nilai dari stream provider lagi
     // (yang sudah konsisten dengan apa yang baru saja ditulis).
-    setState(() => _liveDragPositions.remove(node.id));
+    setState(() {
+      _liveDragPositions.remove(node.id);
+      _rawDragPositions.remove(node.id);
+    });
   }
 
   void _onConnectHandleDragStart(RoadmapNode node, Offset canvasPoint) {
@@ -192,58 +213,131 @@ class _RoadmapCanvasState extends ConsumerState<RoadmapCanvas> {
     List<RoadmapNode> nodes,
     List<RoadmapConnection> connections,
   ) {
+    final controller = widget.controller;
     final nodePositions = {
       for (final node in nodes) node.id: _basePositionOf(node),
     };
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return InteractiveViewer(
-      constrained: false,
-      minScale: 0.3,
-      maxScale: 2.5,
-      boundaryMargin: const EdgeInsets.all(400),
-      child: SizedBox(
-        key: _canvasKey,
-        width: _canvasWidth,
-        height: _canvasHeight,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: (details) {
-            final hit = _connectionAt(
-              details.localPosition,
-              connections,
-              nodePositions,
-            );
-            if (hit != null) widget.onConnectionTap(hit);
-          },
-          onLongPressStart: (details) {
-            widget.onEmptyCanvasLongPress(details.localPosition);
-          },
-          child: Stack(
-            children: [
-              // Latar belakang transparan agar GestureDetector di atas
-              // tetap menangkap long-press di area tanpa node.
-              Positioned.fill(child: Container(color: Colors.transparent)),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final viewport = Size(constraints.maxWidth, constraints.maxHeight);
+        controller.viewportSize = viewport;
+        // Skala minimum: kanvas tidak boleh lebih kecil dari layar, jadi
+        // area di luar kanvas tidak pernah terlihat.
+        controller.minScale = math
+            .max(
+              viewport.width / RoadmapCanvasController.width,
+              viewport.height / RoadmapCanvasController.height,
+            )
+            .clamp(0.02, 1.0)
+            .toDouble();
 
-              CustomPaint(
-                size: const Size(_canvasWidth, _canvasHeight),
-                painter: RoadmapConnectionsPainter(
-                  connections: connections,
-                  nodePositions: nodePositions,
-                  draggingConnection: _connectingFromNodeId != null &&
-                          _connectingCurrentPoint != null
-                      ? DraggingConnection(
-                          fromNodeId: _connectingFromNodeId!,
-                          currentPoint: _connectingCurrentPoint!,
-                        )
-                      : null,
+        if (!_didInitView) {
+          _didInitView = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            controller.fitAll(nodePositions.values);
+          });
+        }
+
+        return Stack(
+          children: [
+            InteractiveViewer(
+              transformationController: controller.transformation,
+              constrained: false,
+              minScale: controller.minScale,
+              maxScale: RoadmapCanvasController.maxScale,
+              boundaryMargin: EdgeInsets.zero,
+              child: SizedBox(
+                key: _canvasKey,
+                width: RoadmapCanvasController.width,
+                height: RoadmapCanvasController.height,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTapUp: (details) {
+                    final hit = _connectionAt(
+                      details.localPosition,
+                      connections,
+                      nodePositions,
+                    );
+                    if (hit != null) widget.onConnectionTap(hit);
+                  },
+                  onLongPressStart: (details) {
+                    widget.onEmptyCanvasLongPress(
+                      RoadmapCanvasController.clampPosition(
+                        details.localPosition,
+                      ),
+                    );
+                  },
+                  child: Stack(
+                    children: [
+                      // Latar kanvas: grid titik + bingkai tebal sebagai
+                      // batas yang jelas.
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _CanvasBackgroundPainter(
+                            background: isDark
+                                ? const Color(0xFF1D1C2B)
+                                : Colors.white,
+                            dot: isDark
+                                ? const Color(0x33FFFFFF)
+                                : const Color(0x26000000),
+                            border: AppColors.primary.withValues(alpha: 0.55),
+                          ),
+                        ),
+                      ),
+
+                      CustomPaint(
+                        size: const Size(
+                          RoadmapCanvasController.width,
+                          RoadmapCanvasController.height,
+                        ),
+                        painter: RoadmapConnectionsPainter(
+                          connections: connections,
+                          nodePositions: nodePositions,
+                          draggingConnection: _connectingFromNodeId != null &&
+                                  _connectingCurrentPoint != null
+                              ? DraggingConnection(
+                                  fromNodeId: _connectingFromNodeId!,
+                                  currentPoint: _connectingCurrentPoint!,
+                                )
+                              : null,
+                        ),
+                      ),
+
+                      for (final node in nodes)
+                        _buildPositionedNode(node, nodes),
+                    ],
+                  ),
                 ),
               ),
-
-              for (final node in nodes) _buildPositionedNode(node, nodes),
-            ],
-          ),
-        ),
-      ),
+            ),
+            if (nodes.isEmpty)
+              const IgnorePointer(
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Text(
+                      'Belum ada node.\nBuka Editor atau tekan lama di '
+                      'kanvas untuk menambah node.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ),
+            Positioned(
+              top: 12,
+              right: 12,
+              child: IconButton.filledTonal(
+                tooltip: 'Lihat semua node',
+                icon: const Icon(Icons.fit_screen),
+                onPressed: () => controller.fitAll(nodePositions.values),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -258,6 +352,7 @@ class _RoadmapCanvasState extends ConsumerState<RoadmapCanvas> {
         onTap: () => widget.onNodeTap(node),
         onPanUpdate: (details) => _onNodeDragUpdate(node, details),
         onPanEnd: (_) => _onNodeDragEnd(node),
+        onPanCancel: () => _onNodeDragCancel(node),
         // Diberi ruang ekstra 16px: area di luar batas Stack tidak bisa
         // disentuh, jadi handle harus berada sepenuhnya di dalamnya.
         child: SizedBox(
@@ -316,4 +411,54 @@ class _RoadmapCanvasState extends ConsumerState<RoadmapCanvas> {
       ),
     );
   }
+}
+
+/// Latar kanvas: warna dasar, grid titik, dan bingkai tebal di tepi sebagai
+/// batas kanvas yang jelas (node tidak bisa melewati bingkai ini).
+class _CanvasBackgroundPainter extends CustomPainter {
+  final Color background;
+  final Color dot;
+  final Color border;
+
+  const _CanvasBackgroundPainter({
+    required this.background,
+    required this.dot,
+    required this.border,
+  });
+
+  static const double _gridSpacing = 150;
+  static const double _borderWidth = 14;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    canvas.drawRect(rect, Paint()..color = background);
+
+    final points = <Offset>[];
+    for (var x = _gridSpacing; x < size.width; x += _gridSpacing) {
+      for (var y = _gridSpacing; y < size.height; y += _gridSpacing) {
+        points.add(Offset(x, y));
+      }
+    }
+    canvas.drawPoints(
+      PointMode.points,
+      points,
+      Paint()
+        ..color = dot
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round,
+    );
+
+    canvas.drawRect(
+      rect.deflate(_borderWidth / 2),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _borderWidth
+        ..color = border,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _CanvasBackgroundPainter old) =>
+      old.background != background || old.dot != dot || old.border != border;
 }

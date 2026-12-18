@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import '../activity_log/activity_log_screen.dart';
 import '../roadmap/roadmap_screen.dart';
 import '../schedule/schedule_screen.dart';
+import 'home_screen.dart';
 
-/// Layar akar dengan navigasi ke tiga modul utama LifeMora.
-///
-/// Masih berupa kerangka navigasi (Fase 1). Isi tiap layar akan dibangun
-/// bertahap di fase-fase berikutnya, lihat docs/roadmap.md.
+/// Layar akar dengan navigasi ke empat modul utama LifeMora:
+/// Beranda (ringkasan), Roadmap, Jadwal, dan Log Aktivitas.
 class RootScreen extends StatefulWidget {
   const RootScreen({super.key});
 
@@ -18,10 +17,13 @@ class RootScreen extends StatefulWidget {
 class _RootScreenState extends State<RootScreen> {
   int _currentIndex = 0;
 
-  static const _screens = [
-    RoadmapScreen(),
-    ScheduleScreen(),
-    ActivityLogScreen(),
+  void _goTo(int index) => setState(() => _currentIndex = index);
+
+  late final List<Widget> _screens = [
+    HomeScreen(onNavigate: _goTo),
+    const RoadmapScreen(),
+    const ScheduleScreen(),
+    const ActivityLogScreen(),
   ];
 
   @override
@@ -33,10 +35,13 @@ class _RootScreenState extends State<RootScreen> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() => _currentIndex = index);
-        },
+        onDestinationSelected: _goTo,
         destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Beranda',
+          ),
           NavigationDestination(
             icon: Icon(Icons.account_tree_outlined),
             selectedIcon: Icon(Icons.account_tree),
@@ -50,7 +55,7 @@ class _RootScreenState extends State<RootScreen> {
           NavigationDestination(
             icon: Icon(Icons.timer_outlined),
             selectedIcon: Icon(Icons.timer),
-            label: 'Log Aktivitas',
+            label: 'Log',
           ),
         ],
       ),

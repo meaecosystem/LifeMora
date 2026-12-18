@@ -38,11 +38,25 @@ class ScheduleRepository {
   Future<void> deleteSlot(int id) =>
       (_db.delete(_db.scheduleSlots)..where((t) => t.id.equals(id))).go();
 
-  /// Hanya item yang belum selesai; yang sudah dicentang tidak tampil lagi.
+  /// Item yang belum selesai; yang sudah dicentang pindah ke arsip
+  /// ([watchDoneItems]).
   Stream<List<ScheduleChecklistItem>> watchOpenItems(int slotId) =>
       (_db.select(_db.scheduleChecklistItems)
             ..where((t) => t.slotId.equals(slotId) & t.isDone.equals(false))
             ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+          .watch();
+
+  /// Arsip: item yang sudah dicentang, yang terbaru selesai di atas.
+  Stream<List<ScheduleChecklistItem>> watchDoneItems(int slotId) =>
+      (_db.select(_db.scheduleChecklistItems)
+            ..where((t) => t.slotId.equals(slotId) & t.isDone.equals(true))
+            ..orderBy([(t) => OrderingTerm.desc(t.completedAt)]))
+          .watch();
+
+  /// Seluruh item yang belum selesai di semua slot (untuk ringkasan Beranda).
+  Stream<List<ScheduleChecklistItem>> watchAllOpenItems() =>
+      (_db.select(_db.scheduleChecklistItems)
+            ..where((t) => t.isDone.equals(false)))
           .watch();
 
   Future<void> addItem(int slotId, String content) async {
@@ -60,6 +74,16 @@ class ScheduleRepository {
         .write(ScheduleChecklistItemsCompanion(
       isDone: const Value(true),
       completedAt: Value(DateTime.now()),
+    ));
+  }
+
+  /// Mengembalikan item dari arsip ke daftar aktif (uncentang).
+  Future<void> reopenItem(int id) async {
+    await (_db.update(_db.scheduleChecklistItems)
+          ..where((t) => t.id.equals(id)))
+        .write(const ScheduleChecklistItemsCompanion(
+      isDone: Value(false),
+      completedAt: Value(null),
     ));
   }
 }

@@ -6,7 +6,7 @@ Status dan rencana pengembangan LifeMora. Dokumen ini akan diperbarui seiring pr
 
 ## Status Saat Ini
 
-🚧 **Tahap: Dokumentasi & perancangan.** Belum ada kode yang ditulis. Skema data dan keputusan arsitektur sudah difinalisasi, siap lanjut ke implementasi.
+🚧 **Tahap: Implementasi.** Log Aktivitas, Roadmap, Jadwal inti, dan Beranda sudah ada. Sisa: tombol mulai timer dari node, backup, share, serta toggle bulanan/event tanggal di Jadwal.
 
 ## Tahapan Pengembangan
 
@@ -34,16 +34,21 @@ Status dan rencana pengembangan LifeMora. Dokumen ini akan diperbarui seiring pr
 ### Fase 3 — Roadmap (Mind Map)
 - [x] Kanvas freeform dengan drag & drop node (InteractiveViewer + GestureDetector kustom)
 - [x] Garis koneksi antar node (many-to-many) via drag dari handle di pojok node, ala n8n
-- [x] Dua cara membuat node baru: tombol "+" mengambang, dan long-press di area kosong kanvas
+- [x] Dua cara membuat node baru: Editor Node (tombol mengambang), dan long-press di area kosong kanvas
+- [x] Kanvas 10.000 x 10.000 dengan grid & bingkai batas jelas; node tidak bisa keluar dari kanvas (mentok di tepi)
+- [x] Editor Node: overlay daftar vertikal (edit nama, status, deskripsi, warna, hapus, lihat di kanvas)
 - [x] Edit node (judul, deskripsi, warna, status) & hapus node, lewat dialog detail
 - [x] Hapus koneksi lewat tap garis (terpisah dari alur hapus node)
 - [x] Dialog konfirmasi pencocokan judul log ↔ node roadmap, disambungkan ke StartSessionCard (lihat docs/decisions.md bagian "Log Aktivitas")
 - [ ] Mulai timer langsung dari sebuah node roadmap (tombol pintas di NodeDetailDialog) -- belum ada, saat ini pengaitan hanya terjadi lewat pencocokan judul otomatis
 
+### Beranda
+- [x] Layar ringkasan: sesi berjalan, fokus hari ini, tugas terbuka, jadwal hari ini, progres roadmap, aktivitas terbaru
+
 ### Fase 4 — Jadwal
-- [ ] Tampilan slot mingguan (per hari)
-- [ ] Checklist append-only di dalam slot
-- [ ] Mulai/stop log aktivitas langsung dari slot jadwal
+- [x] Tampilan slot mingguan (per hari)
+- [x] Checklist di dalam slot; item yang dicentang masuk arsip "Selesai" dan bisa dikembalikan dengan uncentang
+- [x] Mulai/stop log aktivitas langsung dari slot jadwal
 - [ ] Toggle tampilan bulanan/mingguan
 - [ ] (Opsional) Event tanggal spesifik non-berulang
 

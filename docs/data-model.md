@@ -76,7 +76,7 @@ Checklist di dalam satu slot jadwal. **Bersifat append-only dan permanen** — l
 
 **Perilaku penting:**
 - Item dengan `is_done = false` selalu ditampilkan di slot terkait sampai dicentang — tidak ada reset otomatis tiap minggu.
-- Item dengan `is_done = true` dianggap selesai permanen (bisa disembunyikan dari tampilan aktif/dipindah ke riwayat, tapi datanya tetap tersimpan).
+- Item dengan `is_done = true` tampil di arsip "Selesai" pada slot terkait; mengunceklis mengembalikannya ke daftar aktif (`is_done = false`, `completed_at` dikosongkan).
 - Item baru bisa ditambahkan ke slot yang sama kapan saja, sehingga satu slot bisa punya campuran item selesai dan belum selesai dari waktu ke waktu yang berbeda.
 
 ## 5. `calendar_events`

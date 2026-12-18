@@ -17,3 +17,15 @@ final openItemsProvider = StreamProvider.autoDispose
     .family<List<ScheduleChecklistItem>, int>(
   (ref, slotId) => ref.watch(scheduleRepositoryProvider).watchOpenItems(slotId),
 );
+
+/// Item checklist yang sudah selesai (arsip) milik satu slot.
+final doneItemsProvider = StreamProvider.autoDispose
+    .family<List<ScheduleChecklistItem>, int>(
+  (ref, slotId) => ref.watch(scheduleRepositoryProvider).watchDoneItems(slotId),
+);
+
+/// Semua item yang belum selesai di seluruh slot.
+final allOpenItemsProvider =
+    StreamProvider.autoDispose<List<ScheduleChecklistItem>>(
+  (ref) => ref.watch(scheduleRepositoryProvider).watchAllOpenItems(),
+);
