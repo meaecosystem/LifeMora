@@ -37,6 +37,8 @@ dependencies:
   # Export/Import data (enkripsi & pemilihan file)
   cryptography: ^2.7.0
   file_picker: ^8.3.2
+  share_plus: ^10.1.4
+  excel: ^4.0.6
 
 dev_dependencies:
   flutter_test:

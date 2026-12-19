@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/database/app_database.dart';
 import '../../core/theme/app_theme.dart';
 import '../providers/roadmap_providers.dart';
+import 'node_time_section.dart';
 
 /// Dialog detail node: edit judul/deskripsi/warna/status, atau hapus node.
 ///
@@ -112,6 +113,11 @@ class _NodeDetailDialogState extends ConsumerState<_NodeDetailDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            NodeTimeSection(
+              nodeId: widget.node.id,
+              nodeTitle: widget.node.title,
+            ),
+            const Divider(height: 24),
             TextField(
               controller: _titleController,
               decoration: const InputDecoration(labelText: 'Judul'),

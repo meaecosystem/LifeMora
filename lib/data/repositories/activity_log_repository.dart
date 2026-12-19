@@ -117,6 +117,13 @@ class ActivityLogRepository {
         .write(ActivityLogsCompanion(title: Value(trimmed)));
   }
 
+  /// Semua log (selesai maupun berjalan) yang terkait ke sebuah node
+  /// roadmap. Dipakai untuk ringkasan waktu per node.
+  Stream<List<ActivityLog>> watchLinkedLogs() =>
+      (_db.select(_db.activityLogs)
+            ..where((t) => t.linkedRoadmapNodeId.isNotNull()))
+          .watch();
+
   /// Menandai sesi selesai dengan waktu sekarang.
   Future<void> stopSession(int id) async {
     await (_db.update(_db.activityLogs)..where((t) => t.id.equals(id))).write(

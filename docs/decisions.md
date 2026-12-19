@@ -64,6 +64,21 @@ Mengadopsi pola yang sama dari proyek referensi sebelumnya, karena sudah terbukt
   - Jika password lupa tapi recovery code masih ada (atau sebaliknya), data tetap bisa dipulihkan.
   - Jika keduanya hilang, data **tidak bisa dipulihkan oleh siapa pun**, termasuk pengembang (zero-knowledge) — ini konsekuensi yang disengaja demi keamanan penuh data pengguna.
 
+### Format file `.lfmr` (diimplementasikan)
+
+- Awal file: `LFMR` + versi format (1 byte) + mode (1 byte: 0 = tanpa password, 1 = terenkripsi).
+- Mode 0: sisanya JSON snapshot yang dikompres gzip.
+- Mode 1: panjang header (4 byte) + header JSON + data (gzip, lalu AES-256-GCM). Header memuat parameter KDF (PBKDF2-HMAC-SHA256, 210.000 iterasi), salt dan kunci data yang terbungkus untuk password dan untuk kode pemulihan. Header ikut diautentikasi (AAD), jadi perubahan pada file terdeteksi.
+- Kode pemulihan: 25 karakter alfabet Crockford base32 (125 bit), dikelompokkan 5x5. Dibuat BARU untuk setiap backup terenkripsi, ditampilkan sekali, dan tidak pernah disimpan aplikasi. User harus mencentang bahwa kode sudah disimpan sebelum file ditulis.
+- Password minimal 8 karakter. Salah password/kode dan file rusak dibedakan pesannya.
+- Memulihkan MENGGANTI seluruh data, dalam satu transaksi (gagal = data lama utuh), setelah user melihat ringkasan isi backup dan mengonfirmasi.
+- Derivasi kunci berjalan di isolate terpisah supaya UI tidak macet.
+
+### Share tahap awal
+
+- Hanya CSV dan XLSX yang enak dibaca manusia (header Indonesia, status berupa kata, tanggal `yyyy-MM-dd HH:mm`). CSV memakai BOM UTF-8, pemisah `;` secara default (Excel lokal Indonesia) dan bisa diganti `,`. Teks yang diawali `= + - @` diberi apostrof agar tidak dieksekusi sebagai formula.
+- Share bukan backup dan tidak bisa diimpor kembali. Desain visual (gambar/PDF) menyusul setelah fitur robust.
+
 ## Alur Pengiriman Progres
 
 - Karena akses langsung ke repository GitHub belum tersedia di sisi asisten, setiap progres dikirim sebagai **file zip berisi hanya berkas yang baru dibuat atau diubah** (bukan seluruh proyek diulang setiap kali), supaya proses unduh dan unggah manual ke GitHub tetap cepat dan ringan.

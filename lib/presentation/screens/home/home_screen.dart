@@ -12,6 +12,7 @@ import '../../providers/activity_log_providers.dart';
 import '../../providers/roadmap_providers.dart';
 import '../../providers/schedule_providers.dart';
 import '../../widgets/slot_dialog.dart' show formatMinutes;
+import '../data/data_screen.dart';
 
 /// Indeks tab di RootScreen, dipakai untuk berpindah dari Beranda.
 class HomeTab {
@@ -35,7 +36,18 @@ class HomeScreen extends ConsumerWidget {
         DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(DateTime.now());
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Beranda')),
+      appBar: AppBar(
+        title: const Text('Beranda'),
+        actions: [
+          IconButton(
+            tooltip: 'Data & Backup',
+            icon: const Icon(Icons.inventory_2_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const DataScreen()),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [

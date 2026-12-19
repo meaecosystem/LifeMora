@@ -6,7 +6,7 @@ Status dan rencana pengembangan LifeMora. Dokumen ini akan diperbarui seiring pr
 
 ## Status Saat Ini
 
-🚧 **Tahap: Implementasi.** Log Aktivitas, Roadmap, Jadwal inti, dan Beranda sudah ada. Sisa: tombol mulai timer dari node, backup, share, serta toggle bulanan/event tanggal di Jadwal.
+🚧 **Tahap: Implementasi.** Log Aktivitas, Roadmap, Jadwal inti, dan Beranda sudah ada. Backup (.lfmr), Share CSV/XLSX, timer dari node, dan ringkasan waktu per node sudah ada. Sisa: toggle bulanan/event tanggal di Jadwal, Share visual (gambar/PDF), dan polish rilis.
 
 ## Tahapan Pengembangan
 
@@ -34,6 +34,7 @@ Status dan rencana pengembangan LifeMora. Dokumen ini akan diperbarui seiring pr
 ### Fase 3 — Roadmap (Mind Map)
 - [x] Kanvas freeform dengan drag & drop node (InteractiveViewer + GestureDetector kustom)
 - [x] Garis koneksi antar node (many-to-many) via drag dari handle di pojok node, ala n8n
+- [x] Tombol mulai/stop timer langsung dari node (detail node & Editor Node), dan ringkasan total waktu + jumlah sesi per node
 - [x] Dua cara membuat node baru: Editor Node (tombol mengambang), dan long-press di area kosong kanvas
 - [x] Kanvas 10.000 x 10.000 dengan grid & bingkai batas jelas; node tidak bisa keluar dari kanvas (mentok di tepi)
 - [x] Editor Node: overlay daftar vertikal (edit nama, status, deskripsi, warna, hapus, lihat di kanvas)
@@ -53,14 +54,15 @@ Status dan rencana pengembangan LifeMora. Dokumen ini akan diperbarui seiring pr
 - [ ] (Opsional) Event tanggal spesifik non-berulang
 
 ### Fase 5 — Bagikan (Share)
-- [ ] Export roadmap ke gambar (PNG)
-- [ ] Export jadwal ke gambar/dokumen (PNG/PDF)
+- [x] Export tabel yang enak dibaca manusia ke CSV (satu file per data, pemisah ; atau ,) dan XLSX (satu workbook, satu sheet per data): Roadmap, Jadwal, Log Aktivitas, Waktu per Node
+- [ ] Export roadmap ke gambar (PNG) — ditunda sampai fitur sudah robust
+- [ ] Export jadwal ke gambar/dokumen (PNG/PDF) — ditunda sampai fitur sudah robust
 - [ ] (Opsional) Export ke Markdown/HTML
 
 ### Fase 6 — Backup & Keamanan
-- [ ] Export/import data tanpa password
-- [ ] Export/import data dengan enkripsi password (AES-256-GCM + PBKDF2)
-- [ ] Alur recovery code (dual-lock)
+- [x] Export/import data tanpa password (file `.lfmr`, dikompres gzip)
+- [x] Export/import data dengan enkripsi password (AES-256-GCM + PBKDF2)
+- [x] Alur recovery code (dual-lock): kode 25 karakter ditampilkan sekali saat backup, harus dikonfirmasi tersimpan
 
 ### Fase 7 — Polish & Rilis
 - [ ] Tema/warna/animasi tambahan untuk roadmap

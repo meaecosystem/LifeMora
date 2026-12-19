@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/database/app_database.dart';
 import '../../core/theme/app_theme.dart';
+import '../providers/activity_log_providers.dart';
 import '../providers/roadmap_providers.dart';
 import 'roadmap_canvas_controller.dart';
+import 'node_time_section.dart';
 import 'roadmap_node_widget.dart';
 
 /// Editor node berupa overlay daftar vertikal.
@@ -354,6 +356,9 @@ class _NodeEditorRowState extends ConsumerState<_NodeEditorRow> {
   Widget build(BuildContext context) {
     final node = widget.node;
     final theme = Theme.of(context);
+    final timeText = describeNodeTime(
+      ref.watch(nodeTimeSummariesProvider).valueOrNull?[node.id],
+    );
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -406,12 +411,19 @@ class _NodeEditorRowState extends ConsumerState<_NodeEditorRow> {
                 ),
               ],
             ),
+            if (timeText != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 52, bottom: 4),
+                child: Text(timeText, style: theme.textTheme.bodySmall),
+              ),
             if (_expanded)
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    NodeTimeSection(nodeId: node.id, nodeTitle: node.title),
+                    const SizedBox(height: 12),
                     TextField(
                       controller: _description,
                       focusNode: _descriptionFocus,
